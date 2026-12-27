@@ -1,0 +1,103 @@
+services:
+  mongodb:
+    image: mongo:8.0
+    container_name: codelens-mongodb
+    restart: unless-stopped
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongodb_data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--eval', "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:8.0-alpine
+    container_name: codelens-redis
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  java-tracer:
+    build:
+      context: ./services/java-tracer
+      dockerfile: Dockerfile
+    container_name: codelens-java-tracer
+    environment:
+      JAVA_TRACER_PORT: 8085
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 512m
+    ports:
+      - '8085:8085'
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:8085/health']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/api.Dockerfile
+    container_name: codelens-api
+    env_file:
+      - .env.example
+    environment:
+      PORT: 4000
+      MONGODB_URI: mongodb://mongodb:27017/codelens
+      REDIS_URL: redis://redis:6379
+      JAVA_TRACER_URL: http://java-tracer:8085
+      FRONTEND_URL: http://localhost:5173
+    ports:
+      - '4000:4000'
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      java-tracer:
+        condition: service_healthy
+
+  execution-worker:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/worker.Dockerfile
+    container_name: codelens-execution-worker
+    env_file:
+      - .env.example
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/codelens
+      REDIS_URL: redis://redis:6379
+      JAVA_TRACER_URL: http://java-tracer:8085
+    depends_on:
+      redis:
+        condition: service_healthy
+      java-tracer:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/web.Dockerfile
+    container_name: codelens-web
+    ports:
+      - '5173:80'
+    depends_on:
+      - api
+
+volumes:
+  mongodb_data:
+  redis_data:

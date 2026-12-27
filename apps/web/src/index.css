@@ -1,0 +1,105 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 36% 98%;
+    --foreground: 224 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 224 47% 11%;
+    --primary: 226 78% 54%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 215 30% 94%;
+    --secondary-foreground: 222 47% 14%;
+    --muted: 214 32% 95%;
+    --muted-foreground: 218 17% 44%;
+    --accent: 214 35% 93%;
+    --accent-foreground: 222 47% 14%;
+    --destructive: 0 80% 56%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214 27% 89%;
+    --input: 214 27% 87%;
+    --ring: 226 78% 54%;
+    --radius: 0.65rem;
+  }
+
+  .dark {
+    --background: 224 44% 7%;
+    --foreground: 210 40% 98%;
+    --card: 223 39% 11%;
+    --card-foreground: 210 40% 98%;
+    --primary: 214 95% 62%;
+    --primary-foreground: 224 47% 9%;
+    --secondary: 220 28% 17%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 222 30% 14%;
+    --muted-foreground: 215 22% 66%;
+    --accent: 220 30% 18%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 70% 52%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 220 26% 19%;
+    --input: 220 26% 21%;
+    --ring: 214 95% 62%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-primary/20 selection:text-foreground;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+}
+
+/* Subtle refined scrollbars across editor, stage, and inspector panels */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.45);
+}
+
+.codelens-active-line {
+  background-color: rgba(56, 189, 248, 0.18);
+  border-left: 3px solid rgb(56, 189, 248);
+}
+
+.codelens-active-glyph {
+  background-color: rgb(56, 189, 248);
+  width: 4px !important;
+  margin-left: 3px;
+}
+
+.codelens-previous-line {
+  background-color: rgba(245, 158, 11, 0.12);
+  border-left: 3px solid rgba(245, 158, 11, 0.72);
+}
+
+.codelens-previous-glyph {
+  background-color: rgba(245, 158, 11, 0.85);
+  width: 4px !important;
+  margin-left: 3px;
+}
+
+.codelens-breakpoint-glyph {
+  background-color: rgb(244, 63, 94);
+  border-radius: 9999px;
+  width: 10px !important;
+  height: 10px !important;
+  margin-left: 5px;
+  margin-top: 4px;
+}

@@ -1,0 +1,36 @@
+{
+  "name": "codelens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CodeLens - Universal Code Execution and Animated Coding Learning Platform",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@codelens/shared-types --workspace=@codelens/trace-schema && npm run build --workspace=@codelens/visualization-core && npm run build --workspace=@codelens/execution-worker && npm run build --workspace=@codelens/api --workspace=@codelens/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run test --workspaces --if-present",
+    "test:java": "mvn -f services/java-tracer/pom.xml test",
+    "dev:api": "npm --workspace=@codelens/api run dev",
+    "dev:worker": "npm --workspace=@codelens/execution-worker run dev",
+    "dev:web": "npm --workspace=@codelens/web run dev"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "eslint": "^9.22.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.19",
+    "globals": "^15.15.0",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1",
+    "vitest": "^3.0.9"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

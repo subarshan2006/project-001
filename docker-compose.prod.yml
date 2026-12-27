@@ -1,0 +1,86 @@
+services:
+  mongodb:
+    image: mongo:7
+    restart: always
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--eval', "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+    command: ['redis-server', '--appendonly', 'yes']
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  java-tracer:
+    build:
+      context: .
+      dockerfile: services/java-tracer/Dockerfile
+    restart: always
+    environment:
+      JAVA_TRACER_PORT: '8085'
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+
+  execution-worker:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/worker.Dockerfile
+    restart: always
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongodb:27017/codelens
+      REDIS_URL: redis://redis:6379
+      JAVA_TRACER_URL: http://java-tracer:8085
+      WORKER_CONCURRENCY: '8'
+      WORKER_HEALTH_PORT: '4010'
+
+  api:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/api.Dockerfile
+    restart: always
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: '4000'
+      MONGODB_URI: mongodb://mongodb:27017/codelens
+      REDIS_URL: redis://redis:6379
+      JAVA_TRACER_URL: http://java-tracer:8085
+    ports:
+      - '4000:4000'
+
+  web:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/web.Dockerfile
+    restart: always
+    depends_on:
+      - api
+    ports:
+      - '80:80'
+
+volumes:
+  mongo_data:
+  redis_data:
